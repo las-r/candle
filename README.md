@@ -1,7 +1,7 @@
 # Candle
 An imperative, event driven, graphical programming language geared towards children and education.
 
-# Code Example
+## Code Example
 ```
 color = blue
 
