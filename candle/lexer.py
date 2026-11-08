@@ -35,6 +35,7 @@ def tokenize(source):
     indent = 0
     line = 1
     lineStart = True
+    
     for match in TOKEN_PATTERN.finditer(source):
         kind = match.lastgroup
         value = match.group()
