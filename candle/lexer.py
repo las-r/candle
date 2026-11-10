@@ -27,7 +27,7 @@ TOKEN_PATTERN = re.compile(
     r'|(?P<MISMATCH>.)'
 )
 
-# tokenize function
+# tokenizer
 def tokenize(source):
     tokens = []
     indents = [0]
