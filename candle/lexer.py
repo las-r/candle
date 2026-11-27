@@ -1,23 +1,26 @@
-from dataclasses import dataclass
+import codecs
+import dataclasses
 import re
 
 # candle lexer
 # by las-r
 
-@dataclass
+@dataclasses.dataclass
 class Token:
     kind: str
     value: str
     line: int
+
     def __str__(self):
         return self.value
+    
     def __repr__(self):
         return self.value
 
 # token pattern
 TOKEN_PATTERN = re.compile(
     r'(?P<COMMENT>#[^\n]*)'
-    r'|(?P<STRING>"[^"]*")'
+    r'|"(?P<STRING>(?:\\.|[^"\\])*)"'
     r'|(?P<FLOAT>\d+\.\d+)'
     r'|(?P<INTEGER>\d+)'
     r'|(?P<BOOLEAN>\b(?:true|false)\b)'
@@ -64,9 +67,11 @@ def tokenize(source):
             if not match:
                 break
             kind = match.lastgroup
-            value = match.group()
+            value = match.group(kind)
             if kind == "MISMATCH":
                 raise SyntaxError(f"Unexpected character '{value}' ({line})")
+            if kind == "STRING":
+                value = codecs.decode(value, "unicode_escape")
             if kind not in ("SPACE", "COMMENT", "NEWLINE"):
                 tokens.append(Token(kind, value, line))
             position = match.end()
