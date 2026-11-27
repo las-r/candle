@@ -59,7 +59,7 @@ def tokenize(source):
                     f"Unindent does not match any outer indentation level (line {line})"
                 )
 
-        # tokenize line
+        # tokenize
         position = indent
         while position < len(text):
             match = TOKEN_PATTERN.match(text, position)
@@ -76,7 +76,7 @@ def tokenize(source):
             position = match.end()
         line += 1
 
-    # close remaining indentation levels
+    # close remaining
     while len(indent_stack) > 1:
         indent_stack.pop()
         tokens.append(Token("DEDENT", "", line))
