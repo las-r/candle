@@ -1,3 +1,4 @@
+from candle.lexer import Token
 from candle.nodes import *
 
 # candle parser
@@ -8,18 +9,18 @@ class Parser:
         self.tokens = tokens
         self.i = 0
 
-    def peek(self):
+    def peek(self) -> Token | None:
         if self.i >= len(self.tokens):
             return None
         return self.tokens[self.i]
 
-    def eat(self):
+    def eat(self) -> Token | None:
         tok = self.peek()
         if tok is not None:
             self.pos += 1
         return tok
 
-    def expectk(self, kind):
+    def expectk(self, kind) -> Token:
         tok = self.peek()
         if tok is None:
             raise Exception(f"Expected token kind '{kind}', got nothing ({tok.line})")
@@ -27,7 +28,7 @@ class Parser:
             raise Exception(f"Expected token kind '{kind}', got '{tok.kind}' ({tok.line})")
         return self.eat()
 
-    def expectv(self, value):
+    def expectv(self, value) -> Token:
         tok = self.peek()
         if tok is None:
             raise Exception(f"Expected token '{value}', got nothing ({tok.line})")
