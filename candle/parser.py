@@ -13,36 +13,24 @@ class Parser:
             return None
         return self.tokens[self.i]
 
-    def advance(self):
+    def eat(self):
         tok = self.peek()
         if tok is not None:
             self.pos += 1
         return tok
 
-    def expect_kind(self, kind):
+    def expectk(self, kind):
         tok = self.peek()
         if tok is None:
-            raise Exception(
-                f"Error on line {tok.line}:\n"
-                f"    PLACEHOLDER."
-            )
+            raise Exception(f"Expected token kind '{kind}', got nothing ({tok.line})")
         if tok.kind != kind:
-            raise Exception(
-                f"Error on line {tok.line}:\n"
-                f"    PLACEHOLDER."
-            )
-        return self.advance()
+            raise Exception(f"Expected token kind '{kind}', got '{tok.kind}' ({tok.line})")
+        return self.eat()
 
-    def expect_value(self, value):
+    def expectv(self, value):
         tok = self.peek()
         if tok is None:
-            raise Exception(
-                f"Error on line {tok.line}:\n"
-                f"    PLACEHOLDER."
-            )
+            raise Exception(f"Expected token '{value}', got nothing ({tok.line})")
         if tok.value != value:
-            raise Exception(
-                f"Error on line {tok.line}:\n"
-                f"    PLACEHOLDER."
-            )
-        return self.advance()
+            raise Exception(f"Expected token '{value}', got '{tok}' ({tok.line})")
+        return self.eat()

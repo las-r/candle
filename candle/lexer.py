@@ -55,9 +55,7 @@ def tokenize(source):
                 indent_stack.pop()
                 tokens.append(Token("DEDENT", "", line))
             if indent != indent_stack[-1]:
-                raise IndentationError(
-                    f"Unindent does not match any outer indentation level (line {line})"
-                )
+                raise IndentationError(f"Unindent does not match any outer indentation level ({line})")
 
         # tokenize
         position = indent
@@ -68,9 +66,7 @@ def tokenize(source):
             kind = match.lastgroup
             value = match.group()
             if kind == "MISMATCH":
-                raise SyntaxError(
-                    f"Unexpected character {value!r} at line {line}"
-                )
+                raise SyntaxError(f"Unexpected character '{value}' ({line})")
             if kind not in ("SPACE", "COMMENT", "NEWLINE"):
                 tokens.append(Token(kind, value, line))
             position = match.end()
