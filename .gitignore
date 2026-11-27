@@ -225,3 +225,4 @@ __marimo__/
 # Candle
 *.cn
 test.py
+!examples/**
