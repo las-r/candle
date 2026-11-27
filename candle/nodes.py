@@ -1,7 +1,7 @@
 import dataclasses
 import operator
 
-# candle nodes
+# candle nodes (wip)
 # by las-r
 
 # constants

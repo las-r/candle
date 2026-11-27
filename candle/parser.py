@@ -1,7 +1,7 @@
 from candle.lexer import Token
 from candle.nodes import *
 
-# candle parser
+# candle parser (wip)
 # by las-r
 
 # constants

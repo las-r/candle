@@ -2,7 +2,7 @@ import codecs
 import dataclasses
 import re
 
-# candle lexer
+# candle lexer (wip)
 # by las-r
 
 @dataclasses.dataclass
