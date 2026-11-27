@@ -40,6 +40,16 @@ class LiteralNode(Node):
     def evaluate(self, env):
         return self.v
 
+# block
+class BlockNode(Node):
+    nodes: list[Node]
+
+    def evaluate(self, env):
+        result = None
+        for node in self.nodes:
+            result = node.eval(env)
+        return result
+
 # variable
 class VariableNode(Node):
     name: str
@@ -75,3 +85,23 @@ class BinOpNode(Node):
             return True
         y = self.y.evaluate(env)
         return BINOPS[self.op](x, y)
+
+# control flow
+class IfNode(Node):
+    condition: Node
+    body: BlockNode
+    elsebody: BlockNode
+
+    def evaluate(self, env):
+        if self.condition.evaluate(env):
+            self.body.evaluate(env)
+        else:
+            self.elsebody.evaluate(env)
+
+class WhileNode(Node):
+    condition: Node
+    body: BlockNode
+
+    def evaluate(self, env):
+        while self.condition.evaluate(env):
+            self.body.evaluate(env)
