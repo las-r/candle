@@ -108,6 +108,11 @@ class Parser:
     def parsestmt(self) -> Node:
         tok = self._peek()
 
+        # print
+        if tok.value == "print":
+            self._eat()
+            return PrintNode(self.parseexpr())
+
         # if
         if tok.value == "if":
             self._eat()

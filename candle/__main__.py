@@ -21,7 +21,5 @@ def main():
     for n in nodes:
         n.evaluate(env)
 
-    print(env)
-
 if __name__ == "__main__":
     main()

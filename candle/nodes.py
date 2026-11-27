@@ -64,6 +64,13 @@ class AssignNode(Node):
     def evaluate(self, env):
         env[self.name] = self.value.evaluate(env)
 
+# output
+class PrintNode(Node):
+    value: Node
+
+    def evaluate(self, env):
+        print(self.value.evaluate(env))
+
 # operators
 class UnOpNode(Node):
     op: str

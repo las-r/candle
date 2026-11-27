@@ -11,12 +11,6 @@ class Token:
     value: str
     line: int
 
-    def __str__(self):
-        return self.value
-    
-    def __repr__(self):
-        return self.value
-
 # token pattern
 TOKEN_PATTERN = re.compile(
     r'(?P<COMMENT>#[^\n]*)'
@@ -25,7 +19,7 @@ TOKEN_PATTERN = re.compile(
     r'|(?P<INTEGER>\d+)'
     r'|(?P<BOOLEAN>\b(?:true|false)\b)'
     r'|(?P<LOGIC>\b(?:and|or|not)\b)'
-    r'|(?P<KEYWORD>\b(?:do|if|otherwise|while|every)\b)'
+    r'|(?P<KEYWORD>\b(?:do|if|otherwise|while|every|print)\b)'
     r'|(?P<IDENTIFIER>[a-zA-Z_]\w*)'
     r'|(?P<OPERATOR>==|!=|<=|>=|[+\-*/%<>=])'
     r'|(?P<PUNCTUATION>[()\[\],])'
