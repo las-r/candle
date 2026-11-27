@@ -4,6 +4,27 @@ import operator
 # candle nodes
 # by las-r
 
+# constants
+UNOPS = {
+    "-": operator.neg,
+    "not": operator.not_,
+}
+BINOPS = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "%": operator.mod,
+    "==": operator.eq,
+    "!=": operator.ne,
+    "<": operator.lt,
+    ">": operator.gt,
+    "<=": operator.le,
+    ">=": operator.ge,
+    "and": lambda a, b: bool(a and b),
+    "or": lambda a, b: bool(a or b),
+}
+
 # node base
 class Node:
     def __init_subclass__(cls):
@@ -32,3 +53,25 @@ class AssignNode(Node):
 
     def evaluate(self, env):
         env[self.name] = self.value.evaluate(env)
+
+# operators
+class UnOpNode(Node):
+    op: str
+    x: Node
+
+    def evaluate(self, env):
+        return UNOPS[self.op](self.x.evaluate(env))
+
+class BinOpNode(Node):
+    x: Node
+    op: str
+    y: Node
+
+    def evaluate(self, env):
+        x = self.x.evaluate(env)
+        if self.op == "and" and not x:
+            return False
+        if self.op == "or" and x:
+            return True
+        y = self.y.evaluate(env)
+        return BINOPS[self.op](x, y)
