@@ -9,6 +9,10 @@ class Token:
     kind: str
     value: str
     line: int
+    def __str__(self):
+        return self.value
+    def __repr__(self):
+        return self.value
 
 # token pattern
 TOKEN_PATTERN = re.compile(
@@ -18,7 +22,7 @@ TOKEN_PATTERN = re.compile(
     r'|(?P<INTEGER>\d+)'
     r'|(?P<BOOLEAN>\b(?:true|false)\b)'
     r'|(?P<LOGIC>\b(?:and|or|not)\b)'
-    r'|(?P<KEYWORD>\b(?:if|otherwise|every)\b)'
+    r'|(?P<KEYWORD>\b(?:do|if|else|while|every)\b)'
     r'|(?P<IDENTIFIER>[a-zA-Z_]\w*)'
     r'|(?P<OPERATOR>==|!=|<=|>=|[+\-*/%<>=])'
     r'|(?P<PUNCTUATION>[()\[\],])'
@@ -30,70 +34,51 @@ TOKEN_PATTERN = re.compile(
 # tokenizer
 def tokenize(source):
     tokens = []
-    indents = [0]
-    depth = 0
-    indent = 0
+    indent_stack = [0]
     line = 1
-    lineStart = True
-    
-    for match in TOKEN_PATTERN.finditer(source):
-        kind = match.lastgroup
-        value = match.group()
 
-        # error
-        if kind == ("MISMATCH"):
-            raise Exception(
-                f"Error on line {line}:\n"
-                f"    I don't understand what '{value}' means. Did you make a typo?"
-            )
-        
-        # newlines
-        if kind == "NEWLINE":
+    for text in source.splitlines(keepends=True):
+        indent = len(text) - len(text.lstrip(' \t'))
+
+        # skip blank
+        content = text[indent:].strip()
+        if not content or content.startswith('#'):
             line += 1
-            if depth == 0:
-                if not lineStart:
-                    tokens.append(Token("NEWLINE", value, line - 1))
-                lineStart = True
-                indent = 0
             continue
-        
-        # whitespace
-        if kind == "SPACE":
-            if lineStart:
-                indent = len(value.expandtabs(4))
-            continue
-        if kind == "COMMENT":
-            continue
-        
+
         # indentation
-        if lineStart:
-            if indent > indents[-1]:
-                indents.append(indent)
-                tokens.append(Token("INDENT", " " * indent, line))
-            else:
-                while indent < indents[-1]:
-                    indents.pop()
-                    tokens.append(Token("DEDENT", "", line))
-                if indent != indents[-1]:
-                    raise Exception(
-                        f"Error on line {line}:\n"
-                        f"    This line's indentation doesn't match any block above it."
-                    )
-            lineStart = False
-        
-        # brackets
-        if value in ("(", "["):
-            depth += 1
-        elif value in (")", "]"):
-            depth = max(0, depth - 1)
-        
-        tokens.append(Token(kind, value, line))
-        line += value.count("\n")
-    
-    # clean up
-    if tokens and tokens[-1].kind != "NEWLINE":
-        tokens.append(Token("NEWLINE", "\n", line))
-    while len(indents) > 1:
-        indents.pop()
+        if indent > indent_stack[-1]:
+            indent_stack.append(indent)
+            tokens.append(Token("INDENT", "", line))
+        elif indent < indent_stack[-1]:
+            while indent < indent_stack[-1]:
+                indent_stack.pop()
+                tokens.append(Token("DEDENT", "", line))
+            if indent != indent_stack[-1]:
+                raise IndentationError(
+                    f"Unindent does not match any outer indentation level (line {line})"
+                )
+
+        # tokenize line
+        position = indent
+        while position < len(text):
+            match = TOKEN_PATTERN.match(text, position)
+            if not match:
+                break
+            kind = match.lastgroup
+            value = match.group()
+            if kind == "MISMATCH":
+                raise SyntaxError(
+                    f"Unexpected character {value!r} at line {line}"
+                )
+            if kind not in ("SPACE", "COMMENT", "NEWLINE"):
+                tokens.append(Token(kind, value, line))
+            position = match.end()
+        line += 1
+
+    # close remaining indentation levels
+    while len(indent_stack) > 1:
+        indent_stack.pop()
         tokens.append(Token("DEDENT", "", line))
+
     return tokens
