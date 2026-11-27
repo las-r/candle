@@ -29,13 +29,13 @@ class Parser:
     def _eat(self) -> Token | None:
         tok = self._peek()
         if tok is not None:
-            self.pos += 1
+            self.i += 1
         return tok
 
     def _expectk(self, kind) -> Token:
         tok = self._peek()
         if tok is None:
-            raise Exception(f"Expected token kind '{kind}', got nothing ({tok.line})")
+            raise Exception(f"Expected token kind '{kind}', got nothing")
         if tok.kind != kind:
             raise Exception(f"Expected token kind '{kind}', got '{tok.kind}' ({tok.line})")
         return self._eat()
@@ -43,7 +43,7 @@ class Parser:
     def _expectv(self, value) -> Token:
         tok = self._peek()
         if tok is None:
-            raise Exception(f"Expected token '{value}', got nothing ({tok.line})")
+            raise Exception(f"Expected token '{value}', got nothing")
         if tok.value != value:
             raise Exception(f"Expected token '{value}', got '{tok}' ({tok.line})")
         return self._eat()
@@ -60,22 +60,26 @@ class Parser:
                 self._eat()
                 self._expectk("INDENT")
                 body = []
-                while self._peek() and self._peek.kind() != "DEDENT":
+                while self._peek() and self._peek().kind != "DEDENT":
+                    if self._peek().kind == "NEWLINE":
+                        self._eat()
+                        continue
                     body.append(self.parsestmt())
+                self._expectk("DEDENT")
             else:
                 body = [self.parsestmt()]
             return BlockNode(body)
 
         # values
-        if tok.kind == "NUMBER":
-            return LiteralNode(float(tok.value) if "." in tok.value else int(tok.value))
+        if tok.kind == "INTEGER":
+            return LiteralNode(int(tok.value))
+        if tok.kind == "FLOAT":
+            return LiteralNode(float(tok.value))
         if tok.kind == "STRING":
-            return LiteralNode(tok.value[1:-1])
+            return LiteralNode(tok.value)
+        if tok.kind == "BOOLEAN":
+            return LiteralNode(tok.value == "true")
         if tok.kind == "IDENTIFIER":
-            if tok.value == "true":
-                return LiteralNode(True)
-            if tok.value == "false":
-                return LiteralNode(False)
             return VariableNode(tok.value)
         if tok.value in UNOPS:
             return UnOpNode(tok.value, self.parseatom())
@@ -88,26 +92,29 @@ class Parser:
         
         raise Exception(f"Unexpected token '{tok.value}' ({tok.line})")
 
-    def parseexpr(self, minprec=1) -> Node:
-        left = self.parseatom()
+    def parsefrom(self, left, minprec=1):
         while (tok := self._peek()) is not None:
-            prec = self.PRECEDENCE.get(tok.value, 0)
+            prec = PRECEDENCE.get(tok.value, 0)
             if prec < minprec:
                 break
             op = self._eat().value
-            right = self.parseexpr(prec + (0 if op == "**" else 1))
+            right = self.parseexpr(prec + 1)
             left = BinOpNode(left, op, right)
         return left
 
+    def parseexpr(self, minprec=1) -> Node:
+        return self.parsefrom(self.parseatom(), minprec)
+
     def parsestmt(self) -> Node:
-        tok = self._eat()
+        tok = self._peek()
 
         # if
         if tok.value == "if":
+            self._eat()
             condition = self.parseexpr()
             body = self.parseexpr()
             if self._peek() and self._peek().value == "otherwise":
-                self._expectv("otherwise")
+                self._eat()
                 elsebody = self.parseexpr()
             else:
                 elsebody = BlockNode([])
@@ -115,16 +122,19 @@ class Parser:
 
         # while
         if tok.value == "while":
+            self._eat()
             condition = self.parseexpr()
             body = self.parseexpr()
             return WhileNode(condition, body)
 
         # assignment
         if tok.kind == "IDENTIFIER":
+            self._eat()
             if self._peek() and self._peek().value == "=":
                 self._expectv("=")
                 value = self.parseexpr()
-                return AssignNode(tok, value)
+                return AssignNode(tok.value, value)
+            return self.parsefrom(VariableNode(tok.value))
 
         # fallback
         return self.parseexpr()
@@ -132,5 +142,8 @@ class Parser:
     def parse(self) -> list[Node]:
         nodes = []
         while self._peek() is not None:
+            if self._peek().kind == "NEWLINE":
+                self._eat()
+                continue
             nodes.append(self.parsestmt())
         return nodes

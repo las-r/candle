@@ -72,7 +72,7 @@ def tokenize(source):
                 raise SyntaxError(f"Unexpected character '{value}' ({line})")
             if kind == "STRING":
                 value = codecs.decode(value, "unicode_escape")
-            if kind not in ("SPACE", "COMMENT", "NEWLINE"):
+            if kind not in ("SPACE", "COMMENT"):
                 tokens.append(Token(kind, value, line))
             position = match.end()
         line += 1

@@ -28,7 +28,7 @@ BINOPS = {
 # node base
 class Node:
     def __init_subclass__(cls):
-        dataclasses.dataclass(cls, slots=True)
+        dataclasses.dataclass(cls)
     
     def evaluate(self, env):
         raise NotImplementedError
@@ -47,7 +47,7 @@ class BlockNode(Node):
     def evaluate(self, env):
         result = None
         for node in self.nodes:
-            result = node.eval(env)
+            result = node.evaluate(env)
         return result
 
 # variable
