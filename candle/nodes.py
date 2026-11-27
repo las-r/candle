@@ -6,13 +6,29 @@ import operator
 
 # node base
 class Node:
+    def __init_subclass__(cls):
+        dataclasses.dataclass(cls, slots=True)
+    
     def evaluate(self, env):
         raise NotImplementedError
 
 # literal
-@dataclasses.dataclass
 class LiteralNode(Node):
-    value: object
+    v: object
 
     def evaluate(self, env):
-        return self.value
+        return self.v
+
+# variable
+class VariableNode(Node):
+    name: str
+
+    def evaluate(self, env):
+        return env[self.name]
+
+class AssignNode(Node):
+    name: str
+    value: Node
+
+    def evaluate(self, env):
+        env[self.name] = self.value.evaluate(env)
